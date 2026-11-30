@@ -47,3 +47,189 @@ a {
     color-scheme: dark;
   }
 }
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #f5f6fa;
+  color: #222;
+  font-family: Arial, sans-serif;
+}
+
+main {
+  max-width: 1000px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+h1 {
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+
+main > p {
+  color: #666;
+  margin-bottom: 30px;
+}
+
+article {
+  background: white;
+  padding: 24px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  border: 1px solid #e5e5e5;
+}
+
+article h2 {
+  margin: 10px 0;
+  color: #222;
+}
+
+article p {
+  color: #666;
+  line-height: 1.6;
+}
+
+article small {
+  color: #2563eb;
+  font-weight: bold;
+}
+
+
+
+article {
+  max-width: 800px;
+  margin: 30px auto;
+  padding: 30px;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #e5e5e5;
+}
+
+article p {
+  font-size: 18px;
+  line-height: 1.8;
+  color: #444;
+}
+
+main h1 {
+  font-size: 38px;
+  margin-top: 15px;
+  margin-bottom: 15px;
+}
+
+main > p {
+  font-size: 18px;
+  color: #666;
+  line-height: 1.6;
+}
+
+main small {
+  color: #2563eb;
+  font-weight: bold;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 25px;
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  main {
+    padding: 15px;
+  }
+
+  main h1 {
+    font-size: 28px;
+  }
+
+  article {
+    padding: 20px;
+    margin: 15px auto;
+  }
+
+  article p {
+    font-size: 16px;
+  }
+}
+.blog-card {
+  max-width: 800px;
+  margin: 20px auto;
+  padding: 25px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.blog-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.blog-category {
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.blog-card h2 {
+  margin: 12px 0;
+  font-size: 23px;
+}
+
+.blog-card h2 a {
+  color: #222;
+  text-decoration: none;
+}
+
+.blog-card h2 a:hover {
+  color: #2563eb;
+}
+
+.blog-card p {
+  color: #666;
+  line-height: 1.6;
+}
+/* Custom 404 page */
+.not-found {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 30px 20px;
+}
+
+.not-found h1 {
+  font-size: 32px;
+  color: #222;
+}
+
+.not-found p {
+  color: #666;
+  font-size: 16px;
+  margin: 15px 0;
+}
+
+.not-found .back-link {
+  background: #2563eb;
+  color: white;
+  padding: 12px 22px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.not-found .back-link:hover {
+  background: #1d4ed8;
+  text-decoration: none;
+}
