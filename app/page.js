@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState, useRef, useCallback } from "react";
 import BlogCard from "./components/blogcard";
 
@@ -10,10 +11,13 @@ export default function Home() {
   const [error, setError] = useState("");
   const [hasMore, setHasMore] = useState(true);
 
+  const router = useRouter();
+
   const pageRef = useRef(1);
   const loadingRef = useRef(false);
   const hasMoreRef = useRef(true);
 
+  // Fetch blog posts
   const fetchPosts = useCallback(async () => {
     if (loadingRef.current || !hasMoreRef.current) return;
 
@@ -26,11 +30,19 @@ export default function Home() {
         `/api/posts?page=${pageRef.current}&limit=2`
       );
 
+      // Redirect if user is not authenticated
+      if (response.status === 401) {
+        router.replace("/login");
+        return;
+      }
+
       if (!response.ok) {
         throw new Error("Failed to fetch posts");
       }
 
       const data = await response.json();
+
+      console.log("Posts received:", data.posts);
 
       setPosts((previousPosts) => [
         ...previousPosts,
@@ -40,19 +52,49 @@ export default function Home() {
       pageRef.current += 1;
       hasMoreRef.current = data.hasMore;
       setHasMore(data.hasMore);
-} catch (error) {
-  console.error("Error fetching posts:", error);
-  setError("Unable to load posts. Please try again.");
-} finally {
-  loadingRef.current = false;
-  setLoading(false);
-}
-  }, []);
 
+    } catch (error) {
+      console.error("Error fetching posts:", error);
+      setError("Unable to load posts. Please try again.");
+    } finally {
+      loadingRef.current = false;
+      setLoading(false);
+    }
+  }, [router]);
+
+  // Logout functionality
+  async function handleLogout() {
+    try {
+      const response = await fetch("/api/logout", {
+        method: "POST",
+      });
+
+      if (!response.ok) {
+        throw new Error("Logout failed");
+      }
+
+      // Clear local page state
+      setPosts([]);
+      pageRef.current = 1;
+      hasMoreRef.current = false;
+      setHasMore(false);
+
+      // Redirect to login
+      router.replace("/login");
+      router.refresh();
+
+    } catch (error) {
+      console.error("Logout error:", error);
+      setError("Unable to logout. Please try again.");
+    }
+  }
+
+  // Initial post loading
   useEffect(() => {
     fetchPosts();
   }, [fetchPosts]);
 
+  // Infinite scroll
   useEffect(() => {
     if (posts.length === 0 || !hasMore) return;
 
@@ -73,16 +115,24 @@ export default function Home() {
 
   return (
     <main>
+      <button onClick={handleLogout} disabled={loading === false && false}>
+        Logout
+      </button>
+
       <h1>My Blog</h1>
-      {error && (
-  <div>
-    <p>{error}</p>
-    <button onClick={fetchPosts}>
-      Try Again
-    </button>
-  </div>
-)}
+
       <p>Discover interesting articles and stories.</p>
+
+      {error && (
+        <div>
+          <p>{error}</p>
+          <button onClick={fetchPosts}>
+            Try Again
+          </button>
+        </div>
+      )}
+
+      <p>Posts loaded: {posts.length}</p>
 
       {posts.map((post) => (
         <BlogCard key={post.id} post={post} />
@@ -92,7 +142,9 @@ export default function Home() {
 
       {loading && <p>Loading more posts...</p>}
 
-      {!hasMore && <p>You have reached the end!</p>}
+      {!hasMore && posts.length > 0 && (
+        <p>You have reached the end!</p>
+      )}
     </main>
   );
 }

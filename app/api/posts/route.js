@@ -1,23 +1,51 @@
-
 import { NextResponse } from "next/server";
-import posts from "../../data/post";
+import connectDB from "@/lib/mongodb";
+import Post from "@/models/post";
+import { cookies } from "next/headers";
+import { verifyToken } from "@/lib/auth";
 
 export async function GET(request) {
-  const { searchParams } = new URL(request.url);
+  try {
+    const cookieStore = await cookies();
+    const token = cookieStore.get("token")?.value;
 
-  const page = Number(searchParams.get("page")) || 1;
-  const limit = Number(searchParams.get("limit")) || 2;
+    const user = verifyToken(token);
 
-  const startIndex = (page - 1) * limit;
+    if (!user) {
+      return NextResponse.json(
+        { message: "Please login first" },
+        { status: 401 }
+      );
+    }
 
-  const paginatedPosts = posts.slice(
-    startIndex,
-    startIndex + limit
-  );
+    await connectDB();
 
-  return NextResponse.json({
-    posts: paginatedPosts,
-    currentPage: page,
-    hasMore: startIndex + limit < posts.length,
-  });
+    const { searchParams } = new URL(request.url);
+
+    const page = Number(searchParams.get("page")) || 1;
+    const limit = Number(searchParams.get("limit")) || 2;
+
+    const startIndex = (page - 1) * limit;
+
+    const posts = await Post.find()
+      .sort({ id: 1 })
+      .skip(startIndex)
+      .limit(limit);
+
+    const totalPosts = await Post.countDocuments();
+
+    return NextResponse.json({
+      posts: posts,
+      currentPage: page,
+      hasMore: startIndex + posts.length < totalPosts
+    });
+
+  } catch (error) {
+    console.error("Posts API error:", error);
+
+    return NextResponse.json(
+      { message: "Failed to fetch posts" },
+      { status: 500 }
+    );
+  }
 }

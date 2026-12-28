@@ -1,17 +1,32 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import posts from "../../data/post";
+import { notFound, redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import connectDB from "@/lib/mongodb";
+import Post from "@/models/post";
+import { verifyToken } from "@/lib/auth";
 
-export const instant = false;
+
 
 export default async function BlogDetails({ params }) {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("token")?.value;
+
+  const user = verifyToken(token);
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  await connectDB();
+
   const { slug } = await params;
 
-  const post = posts.find((item) => item.slug === slug);
+  const post = await Post.findOne({ slug }).lean();
 
   if (!post) {
-  notFound();
-}
+    notFound();
+  }
+
   return (
     <main>
       <small>{post.category}</small>
@@ -25,9 +40,10 @@ export default async function BlogDetails({ params }) {
       <article>
         <p>{post.content || post.description}</p>
       </article>
+
       <Link href="/" className="back-link">
-  ← Back to Blog
-</Link>
+        ← Back to Blog
+      </Link>
     </main>
   );
 }
